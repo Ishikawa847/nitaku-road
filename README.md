@@ -21,6 +21,8 @@
 
 PCのブラウザ向けです。自己ベストは、遊んだブラウザの中にだけ保存されます。
 
+結果画面には「上位何%か」が出て、結果をXで共有できます。サーバーに残すのは、正解数とタイムごとの挑戦回数だけです。個人を特定する情報は保存しません。
+
 ## 開発
 
 Node.js 24 で動作を確認しています。
@@ -35,12 +37,13 @@ npm run dev
 | `npm run dev` | 開発用サーバーを起動 |
 | `npm test` | 問題の正誤とゲーム進行のテスト |
 | `npm run build` | 数式の変換、型チェック、`dist/` への書き出し |
-| `npm run preview` | 書き出した `dist/` を手元で確認 |
+| `npm run preview` | 順位や共有ページも含め、公開時と同じ形で手元で動かす |
+| `npm run ogp` | 共有カードの画像を作り直す（Chromeが必要） |
 | `npm run formulas` | 数式をSVGに変換し直す |
 
 ### 構成
 
-Three.js、TypeScript、Vite で作った静的サイトです。サーバー側の処理はありません。
+ゲームは Three.js、TypeScript、Vite で作った静的サイトです。順位の集計と共有ページだけ、Cloudflare Workers と D1（データベース）を使います。`npm run dev` では順位は表示されません。
 
 ```
 src/
@@ -51,7 +54,11 @@ src/
 ├─ world.ts       橋・海・ゲート・カメラ
 ├─ chicken.ts     鶏
 ├─ audio.ts       効果音（その場で合成）
+├─ rank.ts        順位の計算と共有リンク
 └─ storage.ts     自己ベストの保存
+worker/index.ts   結果の集計APIと共有ページ
+migrations/       データベースの定義
+public/ogp/       共有カードの画像（自動生成）
 ```
 
 ### 問題を変えるには
@@ -64,10 +71,12 @@ src/
 
 ## 公開
 
-Cloudflare Workers の静的ファイル配信を使う想定です（設定は `wrangler.jsonc`）。
+Cloudflare Workers と D1 を使います（設定は `wrangler.jsonc`）。
 
 ```sh
 npx wrangler login
+npx wrangler d1 create nitaku-road   # 初回だけ。表示されたIDを wrangler.jsonc の database_id に書く
+npm run db:remote                    # 初回と、migrations/ を増やしたとき
 npm run deploy   # テストとビルドのあとに公開する
 ```
 

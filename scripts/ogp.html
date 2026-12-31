@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="ja"><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@900&display=swap">
+<div id="box" style="width:1200px;height:630px"><canvas id="c"></canvas></div>
+<script type="module">
+import { Game } from '/src/game.ts';
+import { World } from '/src/world.ts';
+import { TIERS, TOTAL, scoreText } from '/src/rank.ts';
+const send = (path, body) => fetch(path, { method: 'POST', body });
+try {
+  const DELA = '"Dela Gothic One"', ZEN = '900 34px "Zen Kaku Gothic New"';
+  const [a, b] = await Promise.all([document.fonts.load(`80px ${DELA}`, '二択ロード問正解上位以内全0123456789%'), document.fonts.load(ZEN, '数式の大きい方へ走れ。全10問あなたは何いける？')]);
+  if (!a.length || !b.length) throw new Error('書体を読み込めません');
+  const gl = document.getElementById('c'), world = new World(gl, document.getElementById('box'), true);
+  await world.load();
+  const out = Object.assign(document.createElement('canvas'), { width: 1200, height: 630 }), x = out.getContext('2d');
+  const text = (s, px, py, size, fill, line, font = `${size}px ${DELA}`) => {
+    x.font = font; x.lineJoin = 'round'; x.textBaseline = 'alphabetic';
+    if (line) { x.strokeStyle = '#17252b'; x.lineWidth = line; x.strokeText(s, px, py); }
+    x.fillStyle = fill; x.fillText(s, px, py);
+  };
+  const save = async (name) => send(`/save/${name}.jpg`, await new Promise((r) => out.toBlob(r, 'image/jpeg', 0.82)));
+  const scene = (g, t) => { world.draw(g, t, 0); world.draw(g, t, 0); x.drawImage(gl, 0, 0, 1200, 630); };
+  let g = new Game(() => 0);
+  scene(g, 1);
+  text('二択ロード', 60, 440, 112, '#fff', 26);
+  text('数式の大きい方へ走れ。全10問。', 64, 530, 38, '#fff', 12, '900 38px "Zen Kaku Gothic New"');
+  await save('default');
+  for (let n = 0; n <= TOTAL; n++) for (const tier of [null, ...TIERS]) {
+    g = new Game(() => 0); g.start(); g.correct = n; g.index = Math.min(n, 9); g.distance = 120;
+    if (n === TOTAL) g.phase = 'clear'; else { g.phase = 'over'; g.fall = 3; g.x = 2.7; }
+    scene(g, n === TOTAL ? 0.95 : 1.3 + n * 0.37);
+    const L = 610, s = scoreText(n), y = tier === null ? 330 : 270;
+    text('二択ロード', L, 110, 44, '#fff', 14);
+    let size = 128; x.font = `${size}px ${DELA}`; size = Math.min(size, (size * 530) / x.measureText(s).width);
+    text(s, L, y, size, '#fff', 28);
+    if (tier !== null) text(`上位${tier}%以内`, L, y + 125, 74, '#ffc21f', 22);
+    text('あなたは何問いける？', L, 540, 38, '#fff', 12, '900 38px "Zen Kaku Gothic New"');
+    await save(tier === null ? `${n}` : `${n}-${tier}`);
+  }
+  await send('/done', 'ok');
+} catch (e) { await send('/done', String(e.stack ?? e)); }
+</script></html>

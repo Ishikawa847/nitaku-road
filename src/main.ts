@@ -3,6 +3,7 @@ import './style.css';
 import { Sound } from './audio.ts';
 import { FORMULAS } from './formulas.ts';
 import { Game, type GameEvent } from './game.ts';
+import { shareUrl, type Rank } from './rank.ts';
 import { loadBest, loadMute, mergeBest, saveBest, saveMute } from './storage.ts';
 import { World } from './world.ts';
 
@@ -65,6 +66,36 @@ function showTitle(): void {
   el.textContent = best.time !== null ? `自己ベスト 全問正解・${clock(best.time)}` : `自己ベスト ${best.correct}問正解`;
 }
 
+/** 結果を匿名で送り、上位何%かを受け取る。送れなくても遊びには影響しない */
+async function showRank(): Promise<void> {
+  const correct = game.correct;
+  const tenths = game.phase === 'clear' ? Math.round(game.elapsed * 10) : 0;
+  const rank = $('rank');
+  const share = $<HTMLAnchorElement>('share');
+  share.href = shareUrl(location.origin, correct, null);
+  try {
+    const res = await fetch('/api/result', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ correct, tenths }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) throw new Error(String(res.status));
+    const { top, plays } = (await res.json()) as Rank;
+    if (top === null) {
+      rank.textContent = '挑戦がもう少し集まると、上位何%かが出ます。';
+    } else {
+      rank.innerHTML = `<b class="dela">上位${top}%</b><span>これまでの${plays.toLocaleString('ja-JP')}回の挑戦の中で</span>`;
+      share.href = shareUrl(location.origin, correct, top);
+    }
+  } catch {
+    rank.hidden = true;
+  }
+}
+
+const RESULT_BUTTONS = (label: string) => `<div class="row"><button id="again" class="go dela">${label}</button><a id="share" class="share" target="_blank" rel="noopener">Xでシェア</a></div>`;
+const RANK = '<p id="rank">順位を調べています…</p>';
+
 function showOver(): void {
   const q = game.question;
   const answerLeft = game.answerLane === -1;
@@ -73,18 +104,20 @@ function showOver(): void {
     return `<div style="background:var(--${lane === -1 ? 'a' : 'b'})">${svg(side === 'a' ? q.valueA : q.valueB)}<span>${tag}</span></div>`;
   };
   const lead = game.chosen === 0 ? 'どちらのゲートも選んでいませんでした。' : '';
-  $('box').innerHTML = `<h2 class="dela">${game.index + 1}問目で転落</h2>
+  $('box').innerHTML = `<h2 class="dela">${game.index + 1}問目で転落</h2>${RANK}
     <p>${lead}正解は${answerLeft ? '左の赤い' : '右の青い'}ゲートでした。</p>
     <div class="cmp">${row(game.left, -1)}${row(game.right, 1)}</div>
     <p>${q.explain}</p><p class="muted">自己ベスト ${best.correct}問正解</p>
-    <button id="again" class="go dela" style="justify-self:start">もう一度</button>`;
+    ${RESULT_BUTTONS('もう一度')}`;
+  void showRank();
 }
 
 function showClear(record: boolean): void {
-  $('box').innerHTML = `<h2 class="dela">${game.questions.length}問クリア！</h2>
+  $('box').innerHTML = `<h2 class="dela">${game.questions.length}問クリア！</h2>${RANK}
     <p>虚数の虚数乗まで、すべて正解しました。</p>
     <p class="stat">タイム ${clock(game.elapsed)}<br>${record ? '自己ベスト更新！' : `自己ベスト ${clock(best.time ?? game.elapsed)}`}</p>
-    <button id="again" class="go dela" style="justify-self:start">もう一度走る</button>`;
+    ${RESULT_BUTTONS('もう一度走る')}`;
+  void showRank();
 }
 
 function start(): void {

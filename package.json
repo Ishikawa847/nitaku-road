@@ -6,16 +6,20 @@
   "scripts": {
     "dev": "vite",
     "formulas": "node scripts/build-formulas.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json",
     "test": "vitest run",
     "build": "npm run formulas && npm run typecheck && vite build",
-    "preview": "vite preview",
-    "deploy": "npm test && npm run build && wrangler deploy"
+    "preview": "npm run build && npm run db:local && wrangler dev",
+    "deploy": "npm test && npm run build && wrangler deploy",
+    "ogp": "node scripts/build-ogp.mjs",
+    "db:local": "wrangler d1 migrations apply nitaku-road --local",
+    "db:remote": "wrangler d1 migrations apply nitaku-road --remote"
   },
   "dependencies": {
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261229.1",
     "@types/three": "^0.188.0",
     "mathjax-full": "^3.2.2",
     "typescript": "^7.1.2",

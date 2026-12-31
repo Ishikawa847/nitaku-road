@@ -1,6 +1,22 @@
 {
-  // 静的ファイルだけを配信する（サーバー側のプログラムはなし）
   "name": "nitaku-road",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-10-01",
-  "assets": { "directory": "./dist" }
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // カード情報を差し込むページだけWorkerを通す。画像やJSは直接配信する
+    "run_worker_first": ["/", "/r/*", "/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nitaku-road",
+      // `npx wrangler d1 create nitaku-road` で表示されるIDに置き換える
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // 同じ接続元からの送信は1分に20回まで
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }]
 }

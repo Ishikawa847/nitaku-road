@@ -54,3 +54,8 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 
 @media(max-width:640px){#card .f svg{height:calc(var(--h,64px)*.8)}#res{padding-bottom:76px}}
 @media(max-height:560px){#card .f svg{height:calc(var(--h,64px)*.68)}}
 @media(max-width:640px){#card{grid-template-columns:1fr 1fr}#mid{grid-column:1/-1;order:-1;display:flex;justify-content:center;align-items:center;gap:14px;padding:4px}#card .f svg{max-width:92%}}
+/* 順位と共有 */
+#rank{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:15px;min-height:42px}#rank b{font-weight:400;font-size:28px;line-height:1.5;color:var(--a)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.share{background:#000;color:#fff;text-decoration:none;border-radius:16px;min-height:48px;padding:0 20px;display:grid;place-items:center}
+.share:focus-visible{outline:4px solid var(--b);outline-offset:3px}

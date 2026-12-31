@@ -1,7 +1,7 @@
 // 順位の計算と共有リンク。ブラウザとWorkerの両方で使う。
 export const TOTAL = 10;
 /** これより挑戦が少ないうちは順位を出さない */
-export const MIN_PLAYS = 30;
+export const MIN_PLAYS = 10;
 /** カードの画像を用意している区切り（上位◯%以内） */
 export const TIERS = [1, 3, 5, 10, 20, 30, 50] as const;
 

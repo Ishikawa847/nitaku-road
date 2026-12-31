@@ -11,7 +11,7 @@ describe('順位', () => {
   });
   it('挑戦が少ないうちは出さない', () => {
     expect(toRank(0, MIN_PLAYS - 1).top).toBeNull();
-    expect(toRank(0, MIN_PLAYS).top).toBe(4);
+    expect(toRank(0, MIN_PLAYS).top).toBe(10);
   });
   it('ありえない結果は受け付けない', () => {
     for (const v of [null, 1, {}, { correct: 11, tenths: 0 }, { correct: -1, tenths: 0 }, { correct: 3, tenths: 5 }, { correct: 10, tenths: 0 }, { correct: 10, tenths: 300 }, { correct: 2.5, tenths: 0 }, { correct: '3', tenths: 0 }]) expect(parseResult(v), JSON.stringify(v)).toBeNull();

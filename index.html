@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>二択ロード</title>
+<meta name="claude:search" content="A 3D browser quiz-runner game. A white chicken runs along a bridge over a teal sea; the player steers left or right to the gate with the larger maths expression, across ten questions from sums to the Gaussian integral and i to the i. A wrong choice collapses the bridge.">
+<meta name="description" content="鶏が橋を走り、数式の大きい方のゲートを選んで進む3Dゲーム。足し算から虚数の虚数乗まで、全10問。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='18' rx='10' ry='13' fill='%23ffc21f' stroke='%2317252b' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap">
+</head>
+<body>
+<div id="game">
+  <canvas id="c" aria-label="橋の上を走る鶏の3D画面"></canvas>
+  <div id="hud" hidden>
+    <div id="eggs" role="img"></div>
+    <div id="card">
+      <div class="f" id="fa"></div>
+      <div id="mid"><b>どちらが大きい？</b><span id="sec" class="dela"></span></div>
+      <div class="f" id="fb"></div>
+    </div>
+    <div id="note"></div>
+  </div>
+  <div id="good" class="pane" hidden><div style="display:grid;justify-items:center"><span class="dela">正解！</span><em id="goodf"></em></div></div>
+  <div id="keys" class="dela" hidden>← → で移動　↑ でダッシュ</div>
+  <button id="dash" hidden>ダッシュ</button>
+  <div id="title" class="pane" hidden>
+    <h1 class="dela">二択ロード</h1>
+    <p>大きい方のゲートへ走れ。間違えたら、橋が落ちる。</p>
+    <p class="best" id="tbest" hidden></p>
+    <button id="play" class="go dela">スタート</button>
+  </div>
+  <div id="res" class="pane" hidden><div class="box" id="box" role="status"></div></div>
+  <div id="paused" class="pane" hidden><div class="box"><h2 class="dela">一時停止中</h2><p>問題は隠してあります。</p><button id="resume" class="go dela" style="justify-self:start">つづける</button></div></div>
+  <div id="fatal" class="pane" hidden><div class="box"><h2>3D画面を表示できません</h2><p>このブラウザではWebGLが使えないようです。Chrome、Safari、Edgeの最新版で開いてください。</p></div></div>
+  <div id="tools">
+    <button id="mute" aria-pressed="false" aria-label="音を消す"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M17 8.5a5 5 0 0 1 0 7"/></svg></button>
+    <button id="pause" aria-label="一時停止" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  </div>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

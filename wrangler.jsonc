@@ -12,8 +12,7 @@
     {
       "binding": "DB",
       "database_name": "nitaku-road",
-      // `npx wrangler d1 create nitaku-road` で表示されるIDに置き換える
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "dd32e409-4b24-427c-b004-e27b76f55331",
       "migrations_dir": "migrations"
     }
   ],
